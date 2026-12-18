@@ -16,9 +16,11 @@ spec:
         app: frontend
         tier: web
     spec:
+      nodeSelector:
+        tier: frontend
       containers:
         - name: frontend
-          image: __DOCKERHUB_USERNAME__/incident-hub-frontend:latest
+          image: zee587/incident-hub-frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

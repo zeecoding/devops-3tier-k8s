@@ -76,6 +76,8 @@ spec:
         app: postgres
         tier: database
     spec:
+      nodeSelector:
+        tier: frontend
       containers:
         - name: postgres
           image: postgres:16-alpine

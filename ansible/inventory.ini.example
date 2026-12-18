@@ -1,5 +1,8 @@
-[k8s]
-k8s-server ansible_host=<K8S_SERVER_PUBLIC_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/devops-key.pem
+[k8s_master]
+k8s-master ansible_host=<K8S_MASTER_PUBLIC_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/lab.pem
+
+[k8s_workers]
+k8s-worker-1 ansible_host=<K8S_WORKER_PUBLIC_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/lab.pem
 
 [monitoring]
-monitoring-server ansible_host=<MONITORING_SERVER_PUBLIC_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/devops-key.pem
+monitoring-server ansible_host=<MONITORING_SERVER_PUBLIC_IP> ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/lab.pem

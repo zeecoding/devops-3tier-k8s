@@ -1,5 +1,9 @@
-aws_region       = "ap-southeast-1"
-instance_type    = "c7i-flex.large"
-key_name         = "devops-key"
-root_volume_size = 20
-allowed_ssh_cidr = "0.0.0.0/0"
+aws_region              = "ap-southeast-1"
+instance_type           = "c7i-flex.large"
+key_name                = "lab"
+root_volume_size        = 20
+allowed_ssh_cidr        = "0.0.0.0/0"
+worker_min_size         = 1
+worker_desired_capacity = 1
+worker_max_size         = 3
+worker_scale_cpu_target = 60

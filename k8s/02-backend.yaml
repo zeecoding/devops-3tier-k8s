@@ -16,9 +16,11 @@ spec:
         app: backend
         tier: api
     spec:
+      nodeSelector:
+        tier: backend
       containers:
         - name: backend
-          image: __DOCKERHUB_USERNAME__/incident-hub-backend:latest
+          image: zee587/incident-hub-backend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 5000

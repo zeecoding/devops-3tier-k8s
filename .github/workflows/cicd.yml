@@ -100,18 +100,18 @@ jobs:
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-frontend:${{ github.sha }}
 
   deploy-k3s:
-    name: 3. Deploy to AWS K3s Cluster
+    name: 3. Deploy to Multi-Node AWS K3s Cluster
     runs-on: ubuntu-latest
     needs: build-scan-push
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inject Docker Hub username into K8s manifests
+      - name: Update Docker Hub image owner in K8s manifests
         run: |
-          sed -i "s|__DOCKERHUB_USERNAME__|${{ secrets.DOCKERHUB_USERNAME }}|g" k8s/02-backend.yaml k8s/03-frontend.yaml
+          sed -i "s|image: [^/]*/incident-hub-|image: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-|g" k8s/02-backend.yaml k8s/03-frontend.yaml
 
-      - name: Copy K8s manifests to k8s-server
+      - name: Copy K8s manifests to k8s-master
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -132,7 +132,8 @@ jobs:
             kubectl rollout restart deployment/backend deployment/frontend
             kubectl rollout status deployment/backend --timeout=180s
             kubectl rollout status deployment/frontend --timeout=180s
-            kubectl get pods,svc,pvc
+            kubectl get nodes -L tier -o wide
+            kubectl get pods,svc,pvc,hpa -o wide
 
   e2e-playwright:
     name: 4. Playwright E2E Verification

@@ -1,6 +1,6 @@
 ---
-- name: Common Docker Engine Setup
-  hosts: all
+- name: Common Docker Engine Setup on K8s Master and Monitoring Nodes
+  hosts: k8s_master,monitoring
   become: true
   tasks:
     - name: Update apt cache and install prerequisite packages
@@ -31,16 +31,16 @@
         groups: docker
         append: true
 
-- name: Configure k8s-server (K3s + Node Exporter)
-  hosts: k8s
+- name: Configure k8s-master (Ensure K3s Master + Node Exporter)
+  hosts: k8s_master
   become: true
   vars:
     node_exporter_version: "1.8.2"
   tasks:
-    - name: Install K3s single-node cluster
-      ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--write-kubeconfig-mode 644" sh -
-      args:
-        creates: /usr/local/bin/k3s
+    - name: Wait for cloud-init K3s server installation if still bootstrapping
+      ansible.builtin.wait_for:
+        path: /usr/local/bin/k3s
+        timeout: 300
 
     - name: Ensure K3s service is active
       ansible.builtin.systemd:
@@ -91,12 +91,29 @@
         state: started
         enabled: true
 
+- name: Verify K3s Worker Nodes (Bootstrapped by ASG Launch Template)
+  hosts: k8s_workers
+  become: true
+  tasks:
+    - name: Wait for K3s agent service on worker node
+      ansible.builtin.wait_for:
+        path: /etc/systemd/system/k3s-agent.service
+        timeout: 300
+
+    - name: Ensure k3s-agent and node_exporter services are running
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - k3s-agent
+        - node_exporter
+
 - name: Configure monitoring-server (SonarQube + Prometheus + Grafana)
   hosts: monitoring
   become: true
   vars:
     monitoring_dir: /opt/monitoring
-    k8s_private_or_public_ip: "{{ hostvars[groups['k8s'][0]]['ansible_host'] }}"
   tasks:
     - name: Set vm.max_map_count for SonarQube Elasticsearch
       ansible.posix.sysctl:

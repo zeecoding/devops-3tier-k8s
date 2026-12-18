@@ -7,8 +7,17 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9090']
 
-  - job_name: 'k8s-node-exporter'
+  - job_name: 'k8s-nodes'
     static_configs:
-      - targets: ['{{ k8s_private_or_public_ip }}:9100']
+{% for host in groups['k8s_master'] %}
+      - targets: ['{{ hostvars[host]['ansible_host'] }}:9100']
         labels:
-          instance: 'k8s-server'
+          instance: '{{ host }}'
+          role: 'master-frontend'
+{% endfor %}
+{% for host in groups['k8s_workers'] | default([]) %}
+      - targets: ['{{ hostvars[host]['ansible_host'] }}:9100']
+        labels:
+          instance: '{{ host }}'
+          role: 'worker-backend'
+{% endfor %}

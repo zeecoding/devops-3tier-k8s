@@ -1,5 +1,5 @@
 variable "aws_region" {
-  description = "AWS region for provisioning the 2 EC2 nodes"
+  description = "AWS region for provisioning the cluster and monitoring nodes"
   type        = string
   default     = "ap-southeast-1"
 }
@@ -13,7 +13,7 @@ variable "instance_type" {
 variable "key_name" {
   description = "Existing AWS EC2 Key Pair name for SSH and Ansible access"
   type        = string
-  default     = "devops-key"
+  default     = "lab"
 }
 
 variable "root_volume_size" {
@@ -32,4 +32,28 @@ variable "project_name" {
   description = "Resource naming prefix"
   type        = string
   default     = "incident-hub"
+}
+
+variable "worker_min_size" {
+  description = "Minimum number of K3s worker EC2 nodes in the Auto Scaling Group"
+  type        = number
+  default     = 1
+}
+
+variable "worker_desired_capacity" {
+  description = "Desired number of K3s worker EC2 nodes in the Auto Scaling Group"
+  type        = number
+  default     = 1
+}
+
+variable "worker_max_size" {
+  description = "Maximum number of K3s worker EC2 nodes in the Auto Scaling Group"
+  type        = number
+  default     = 3
+}
+
+variable "worker_scale_cpu_target" {
+  description = "Target average CPU utilization (%) for worker EC2 Auto Scaling"
+  type        = number
+  default     = 60
 }
