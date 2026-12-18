@@ -1,0 +1,152 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #f4f5f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eaede8;
+  --bg-rail: #132229;
+  --bg-rail-hover: #1c323c;
+  --bg-rail-active: #0f5e4c;
+
+  --text-primary: #14191f;
+  --text-secondary: #46525e;
+  --text-rail: #f1f5f3;
+  --text-rail-muted: #a8bcc4;
+
+  --accent-primary: #0f5e4c;
+  --accent-primary-hover: #0b4a3c;
+  --text-on-accent: #ffffff;
+
+  --border-default: #64748b;
+  --border-hairline: #d5dbd3;
+
+  --sev-critical-bg: #fee2e2;
+  --sev-critical-fg: #991b1b;
+  --sev-high-bg: #fef3c7;
+  --sev-high-fg: #92400e;
+  --sev-medium-bg: #dbeafe;
+  --sev-medium-fg: #1e40af;
+  --sev-low-bg: #e2e8f0;
+  --sev-low-fg: #334155;
+  --status-resolved-bg: #dcfce7;
+  --status-resolved-fg: #166534;
+
+  --danger-bg: #991b1b;
+  --danger-fg: #ffffff;
+  --danger-hover: #7f1d1d;
+
+  --focus-ring: #0f5e4c;
+  --shadow-drawer: 0 12px 28px rgba(10, 17, 20, 0.22);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #0e1519;
+  --bg-surface: #162127;
+  --bg-subtle: #1d2b33;
+  --bg-rail: #0a1114;
+  --bg-rail-hover: #142229;
+  --bg-rail-active: #154d40;
+
+  --text-primary: #f1f5f3;
+  --text-secondary: #9fb2bc;
+  --text-rail: #f1f5f3;
+  --text-rail-muted: #9fb2bc;
+
+  --accent-primary: #34d399;
+  --accent-primary-hover: #10b981;
+  --text-on-accent: #0b1418;
+
+  --border-default: #5b727e;
+  --border-hairline: #24353e;
+
+  --sev-critical-bg: #451010;
+  --sev-critical-fg: #fecaca;
+  --sev-high-bg: #452708;
+  --sev-high-fg: #fde68a;
+  --sev-medium-bg: #172554;
+  --sev-medium-fg: #bfdbfe;
+  --sev-low-bg: #1e293b;
+  --sev-low-fg: #cbd5e1;
+  --status-resolved-bg: #0d3321;
+  --status-resolved-fg: #bbf7d0;
+
+  --danger-bg: #dc2626;
+  --danger-fg: #ffffff;
+  --danger-hover: #b91c1c;
+
+  --focus-ring: #34d399;
+  --shadow-drawer: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+html {
+  font-family: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-ops {
+  font-family: 'B612 Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+/* Explicit interaction affordances (antislop-human R-39) */
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+label[for],
+summary,
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* High-contrast keyboard focus indicator (R-32, R-34) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Scrollbar styling aligned to palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
