@@ -146,35 +146,62 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
         }}
       >
         <div className="p-3 flex flex-col gap-6">
-          <div className="flex items-center justify-between gap-2 px-1 py-1.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px]"
-                style={{
-                  backgroundColor: 'var(--bg-rail-active)',
-                  color: 'var(--text-rail)',
-                }}
+          {collapsed ? (
+            <div className="flex items-center justify-center py-1">
+              <button
+                type="button"
+                onClick={() => setCollapsed(false)}
+                aria-expanded={false}
+                aria-label="Expand navigation rail"
+                title="Expand navigation rail"
+                className="group relative inline-flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors duration-150 hover:bg-white/10"
               >
-                <HardDrives size={18} weight="regular" aria-hidden="true" />
-              </span>
-              {!collapsed && (
+                <span
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] transition-opacity duration-150 opacity-100 group-hover:opacity-0 group-focus-visible:opacity-0"
+                  style={{
+                    backgroundColor: 'var(--bg-rail-active)',
+                    color: 'var(--text-rail)',
+                  }}
+                >
+                  <HardDrives size={18} weight="regular" aria-hidden="true" />
+                </span>
+                <span
+                  className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  style={{ color: 'var(--text-rail)' }}
+                >
+                  <SidebarSimple size={18} weight="regular" aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2 px-1 py-1.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px]"
+                  style={{
+                    backgroundColor: 'var(--bg-rail-active)',
+                    color: 'var(--text-rail)',
+                  }}
+                >
+                  <HardDrives size={18} weight="regular" aria-hidden="true" />
+                </span>
                 <span className="text-sm font-bold tracking-tight truncate">
                   Incident Hub
                 </span>
-              )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-expanded={true}
+                aria-label="Collapse navigation rail"
+                title="Collapse navigation rail"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-150 hover:bg-white/10"
+                style={{ color: 'var(--text-rail-muted)' }}
+              >
+                <SidebarSimple size={18} weight="regular" aria-hidden="true" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setCollapsed((prev) => !prev)}
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-              title={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-150 hover:bg-white/10"
-              style={{ color: 'var(--text-rail-muted)' }}
-            >
-              <SidebarSimple size={18} weight="regular" aria-hidden="true" />
-            </button>
-          </div>
+          )}
 
           <nav aria-label="Main routes">{renderNavLinks(collapsed)}</nav>
         </div>
