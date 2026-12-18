@@ -35,7 +35,7 @@ jobs:
           npm run build
 
       - name: Run Self-Hosted SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -59,7 +59,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-backend:latest,${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-backend:${{ github.sha }}
 
       - name: Trivy Scan Backend Image (HIGH/CRITICAL gate)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-backend:${{ github.sha }}
           format: table
@@ -75,7 +75,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-frontend:latest,${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-frontend:${{ github.sha }}
 
       - name: Trivy Scan Frontend Image (HIGH/CRITICAL gate)
-        uses: aquasecurity/trivy-action@0.29.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-frontend:${{ github.sha }}
           format: table
@@ -112,7 +112,7 @@ jobs:
           sed -i "s|image: [^/]*/incident-hub-|image: ${{ secrets.DOCKERHUB_USERNAME }}/incident-hub-|g" k8s/02-backend.yaml k8s/03-frontend.yaml
 
       - name: Copy K8s manifests to k8s-master
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
@@ -121,7 +121,7 @@ jobs:
           target: "/home/ubuntu"
 
       - name: Apply manifests and restart deployments in K3s
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
