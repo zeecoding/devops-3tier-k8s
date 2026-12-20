@@ -23,6 +23,10 @@ function createMockDb({ failHealth = false } = {}) {
         return { rows: [{ incident_count: incidents.length }] };
       }
 
+      if (normalized.startsWith("SELECT COUNT(*)::int AS active_count FROM incidents WHERE status <> 'Resolved'")) {
+        return { rows: [{ active_count: incidents.filter((i) => i.status !== 'Resolved').length }] };
+      }
+
       if (normalized.includes('AS total_count') && normalized.includes('FROM incidents')) {
         return {
           rows: [
@@ -180,5 +184,16 @@ describe('Incident Hub Backend API', () => {
     const app = createApp(createMockDb());
     const res = await request(app).get('/api/incidents/abc');
     assert.equal(res.status, 400);
+  });
+
+  it('GET /api/metrics exposes Prometheus metrics for request count, latency, and DB status', async () => {
+    const app = createApp(createMockDb());
+    await request(app).get('/api/health');
+    const res = await request(app).get('/api/metrics');
+    assert.equal(res.status, 200);
+    assert.match(res.headers['content-type'] || '', /text\/plain/);
+    assert.match(res.text, /incident_hub_http_requests_total/);
+    assert.match(res.text, /incident_hub_http_request_duration_seconds/);
+    assert.match(res.text, /incident_hub_db_connected 1/);
   });
 });

@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const { createHealthRouter } = require('./routes/health');
 const { createIncidentsRouter } = require('./routes/incidents');
+const { metricsMiddleware, createMetricsRouter } = require('./metrics');
 
 /**
  * Construct the Express application with an injected database pool/client.
@@ -13,8 +14,10 @@ function createApp(db) {
   app.use(helmet());
   app.use(cors());
   app.use(express.json({ limit: '100kb' }));
+  app.use(metricsMiddleware);
 
   app.use('/api/health', createHealthRouter(db));
+  app.use('/api/metrics', createMetricsRouter(db));
   app.use('/api/incidents', createIncidentsRouter(db));
 
   app.use((_req, res) => {

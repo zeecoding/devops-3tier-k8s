@@ -137,6 +137,9 @@
       loop:
         - "{{ monitoring_dir }}"
         - "{{ monitoring_dir }}/grafana-provisioning/datasources"
+        - "{{ monitoring_dir }}/grafana-provisioning/dashboards"
+        - "{{ monitoring_dir }}/grafana-provisioning/alerting"
+        - "{{ monitoring_dir }}/grafana-dashboards"
 
     - name: Render Prometheus configuration
       ansible.builtin.template:
@@ -150,6 +153,24 @@
         dest: "{{ monitoring_dir }}/grafana-provisioning/datasources/prometheus.yml"
         mode: "0644"
 
+    - name: Copy Grafana dashboard provider configuration
+      ansible.builtin.copy:
+        src: files/grafana-dashboards-provider.yml
+        dest: "{{ monitoring_dir }}/grafana-provisioning/dashboards/provider.yml"
+        mode: "0644"
+
+    - name: Copy Incident Hub Grafana dashboard JSON
+      ansible.builtin.copy:
+        src: files/incident-hub-dashboard.json
+        dest: "{{ monitoring_dir }}/grafana-dashboards/incident-hub-dashboard.json"
+        mode: "0644"
+
+    - name: Copy Grafana alert rules provisioning
+      ansible.builtin.copy:
+        src: files/grafana-alerts.yml
+        dest: "{{ monitoring_dir }}/grafana-provisioning/alerting/incident-hub-alerts.yml"
+        mode: "0644"
+
     - name: Render Docker Compose file for monitoring stack
       ansible.builtin.template:
         src: templates/monitoring-compose.yml.j2
@@ -158,6 +179,12 @@
 
     - name: Launch SonarQube, Prometheus, and Grafana stack
       ansible.builtin.command: docker compose up -d
+      args:
+        chdir: "{{ monitoring_dir }}"
+      changed_when: true
+
+    - name: Reload Grafana and Prometheus so newly provisioned config takes effect
+      ansible.builtin.command: docker compose up -d --force-recreate grafana prometheus
       args:
         chdir: "{{ monitoring_dir }}"
       changed_when: true
