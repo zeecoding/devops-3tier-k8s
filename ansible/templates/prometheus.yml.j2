@@ -21,3 +21,14 @@ scrape_configs:
           instance: '{{ host }}'
           role: 'worker-backend'
 {% endfor %}
+
+  - job_name: 'incident-hub-api'
+    metrics_path: '/api/metrics'
+    scrape_interval: 15s
+    static_configs:
+{% for host in groups['k8s_master'] %}
+      - targets: ['{{ hostvars[host]['ansible_host'] }}:30080']
+        labels:
+          instance: 'incident-hub-backend'
+          tier: 'api'
+{% endfor %}
