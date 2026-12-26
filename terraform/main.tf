@@ -72,6 +72,14 @@ resource "aws_security_group" "devops_sg" {
   }
 
   ingress {
+    description = "Jenkins Web UI and GitHub Webhook"
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
     description = "Self-hosted SonarQube"
     from_port   = 9000
     to_port     = 9000
