@@ -1,3 +1,4 @@
+// Incident Hub Jenkins CI/CD Pipeline v2.0 (auto-triggered via GitHub Webhook)
 pipeline {
     agent any
 
@@ -47,7 +48,7 @@ pipeline {
                     cat /tmp/health.json
                     echo ""
                     test "${HTTP_CODE}" -eq 200
-                    echo "Application deployed and verified via Jenkins CI/CD!"
+                    echo "Build v2.0 deployed and verified via Jenkins CI/CD!"
                 '''
             }
         }
